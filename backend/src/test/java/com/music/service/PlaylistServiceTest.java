@@ -35,6 +35,9 @@ class PlaylistServiceTest {
     @Mock
     private SongMapper songMapper;
 
+    @Mock
+    private FavoriteService favoriteService;
+
     @InjectMocks
     private PlaylistService playlistService;
 
