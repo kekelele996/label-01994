@@ -8,7 +8,6 @@ import com.music.dto.PlaylistDTO;
 import com.music.entity.Playlist;
 import com.music.entity.PlaylistSong;
 import com.music.entity.Song;
-import com.music.mapper.FavoriteMapper;
 import com.music.mapper.PlaylistMapper;
 import com.music.mapper.PlaylistSongMapper;
 import com.music.mapper.SongMapper;
@@ -25,14 +24,14 @@ public class PlaylistService {
     private final PlaylistMapper playlistMapper;
     private final PlaylistSongMapper playlistSongMapper;
     private final SongMapper songMapper;
-    private final FavoriteMapper favoriteMapper;
+    private final FavoriteService favoriteService;
     
     public PlaylistService(PlaylistMapper playlistMapper, PlaylistSongMapper playlistSongMapper,
-                           SongMapper songMapper, FavoriteMapper favoriteMapper) {
+                           SongMapper songMapper, FavoriteService favoriteService) {
         this.playlistMapper = playlistMapper;
         this.playlistSongMapper = playlistSongMapper;
         this.songMapper = songMapper;
-        this.favoriteMapper = favoriteMapper;
+        this.favoriteService = favoriteService;
     }
     
     public PageResult<Playlist> getPublicPage(int page, int size) {
@@ -54,18 +53,8 @@ public class PlaylistService {
             throw new BusinessException("歌单不存在");
         }
         
-        // 获取歌单中的歌曲
         List<Song> songs = songMapper.selectByPlaylistId(id);
-        
-        // 标记收藏状态
-        Long userId = UserContext.getUserId();
-        if (userId != null && !songs.isEmpty()) {
-            List<Long> favoriteIds = favoriteMapper.selectSongIdsByUserId(userId);
-            songs.forEach(song -> 
-                song.setIsFavorite(favoriteIds.contains(song.getId()))
-            );
-        }
-        
+        favoriteService.markFavoriteStatus(songs);
         playlist.setSongs(songs);
         
         return playlist;
