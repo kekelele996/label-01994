@@ -6,7 +6,6 @@ import com.music.common.PageResult;
 import com.music.dto.SongDTO;
 import com.music.entity.PlayHistory;
 import com.music.entity.Song;
-import com.music.mapper.FavoriteMapper;
 import com.music.mapper.PlayHistoryMapper;
 import com.music.mapper.SongMapper;
 import com.music.util.UserContext;
@@ -20,22 +19,21 @@ import java.net.MalformedURLException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class SongService {
     
     private final SongMapper songMapper;
-    private final FavoriteMapper favoriteMapper;
+    private final FavoriteService favoriteService;
     private final PlayHistoryMapper playHistoryMapper;
     
     @Value("${upload.path}")
     private String uploadPath;
     
-    public SongService(SongMapper songMapper, FavoriteMapper favoriteMapper, 
+    public SongService(SongMapper songMapper, FavoriteService favoriteService, 
                        PlayHistoryMapper playHistoryMapper) {
         this.songMapper = songMapper;
-        this.favoriteMapper = favoriteMapper;
+        this.favoriteService = favoriteService;
         this.playHistoryMapper = playHistoryMapper;
     }
     
@@ -43,14 +41,7 @@ public class SongService {
         Page<Song> pageParam = new Page<>(page, size);
         var result = songMapper.selectPageWithDetails(pageParam, keyword, artistId, albumId, sort, tag);
         
-        // 标记收藏状态
-        Long userId = UserContext.getUserId();
-        if (userId != null) {
-            List<Long> favoriteIds = favoriteMapper.selectSongIdsByUserId(userId);
-            result.getRecords().forEach(song -> 
-                song.setIsFavorite(favoriteIds.contains(song.getId()))
-            );
-        }
+        favoriteService.markFavoriteStatus(result.getRecords());
         
         return PageResult.of(result.getRecords(), result.getTotal(), result.getCurrent(), result.getSize());
     }
@@ -61,11 +52,7 @@ public class SongService {
             throw new BusinessException("歌曲不存在");
         }
         
-        Long userId = UserContext.getUserId();
-        if (userId != null) {
-            List<Long> favoriteIds = favoriteMapper.selectSongIdsByUserId(userId);
-            song.setIsFavorite(favoriteIds.contains(song.getId()));
-        }
+        favoriteService.markFavoriteStatus(song);
         
         return song;
     }
