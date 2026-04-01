@@ -4,6 +4,7 @@ import com.music.common.BusinessException;
 import com.music.dto.PlaylistDTO;
 import com.music.entity.Playlist;
 import com.music.entity.PlaylistSong;
+import com.music.mapper.FavoriteMapper;
 import com.music.mapper.PlaylistMapper;
 import com.music.mapper.PlaylistSongMapper;
 import com.music.mapper.SongMapper;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -35,7 +35,9 @@ class PlaylistServiceTest {
     @Mock
     private SongMapper songMapper;
 
-    @InjectMocks
+    @Mock
+    private FavoriteMapper favoriteMapper;
+
     private PlaylistService playlistService;
 
     private MockedStatic<UserContext> userContextMock;
@@ -45,6 +47,9 @@ class PlaylistServiceTest {
     void setUp() {
         userContextMock = mockStatic(UserContext.class);
         userContextMock.when(UserContext::getUserId).thenReturn(1L);
+
+        FavoriteService favoriteService = new FavoriteService(favoriteMapper);
+        playlistService = new PlaylistService(playlistMapper, playlistSongMapper, songMapper, favoriteService);
 
         testPlaylist = new Playlist();
         testPlaylist.setId(1L);
