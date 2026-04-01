@@ -2,7 +2,6 @@ package com.music.service;
 
 import com.music.common.BusinessException;
 import com.music.entity.Song;
-import com.music.mapper.FavoriteMapper;
 import com.music.mapper.PlayHistoryMapper;
 import com.music.mapper.SongMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +25,7 @@ class SongServiceTest {
     private SongMapper songMapper;
 
     @Mock
-    private FavoriteMapper favoriteMapper;
+    private FavoriteService favoriteService;
 
     @Mock
     private PlayHistoryMapper playHistoryMapper;
