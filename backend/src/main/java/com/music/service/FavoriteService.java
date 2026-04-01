@@ -10,6 +10,8 @@ import com.music.mapper.FavoriteMapper;
 import com.music.util.UserContext;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class FavoriteService {
     
@@ -17,6 +19,27 @@ public class FavoriteService {
     
     public FavoriteService(FavoriteMapper favoriteMapper) {
         this.favoriteMapper = favoriteMapper;
+    }
+    
+    public void markFavoriteStatus(Song song) {
+        if (song != null) {
+            markFavoriteStatus(List.of(song));
+        }
+    }
+    
+    public void markFavoriteStatus(List<Song> songs) {
+        if (songs == null || songs.isEmpty()) {
+            return;
+        }
+        Long userId = UserContext.getUserId();
+        if (userId != null) {
+            List<Long> favoriteIds = favoriteMapper.selectSongIdsByUserId(userId);
+            songs.forEach(song -> {
+                if (song != null && song.getId() != null) {
+                    song.setIsFavorite(favoriteIds.contains(song.getId()));
+                }
+            });
+        }
     }
     
     public PageResult<Song> getPage(int page, int size) {
