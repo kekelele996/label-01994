@@ -1,0 +1,68 @@
+# ===== Backend =====
+# Maven
+backend/target/
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+
+# IDE
+backend/.idea/
+backend/*.iml
+backend/.settings/
+backend/.project
+backend/.classpath
+
+# Logs
+backend/logs/
+backend/*.log
+
+# Upload files
+backend/uploads/
+
+# ===== Frontend Common =====
+# Dependencies
+frontend-user/node_modules/
+frontend-admin/node_modules/
+
+# Build output
+frontend-user/dist/
+frontend-admin/dist/
+
+# Logs
+frontend-user/*.log
+frontend-admin/*.log
+frontend-user/npm-debug.log*
+frontend-admin/npm-debug.log*
+
+# IDE
+frontend-user/.idea/
+frontend-admin/.idea/
+frontend-user/.vscode/
+frontend-admin/.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+frontend-user/.env.local
+frontend-admin/.env.local
+frontend-user/.env.*.local
+frontend-admin/.env.*.local
+
+# Cache
+frontend-user/.cache/
+frontend-admin/.cache/
+frontend-user/.eslintcache
+frontend-admin/.eslintcache
+
+# ===== Docker =====
+*.tar
+docker-compose.override.yml
+
+# ===== General =====
+*.swp
+*.swo
+*~
+.env
+.env.local

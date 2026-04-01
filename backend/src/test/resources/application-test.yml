@@ -1,0 +1,34 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+  
+  sql:
+    init:
+      mode: never
+  
+  h2:
+    console:
+      enabled: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+jwt:
+  secret: TestSecretKeyForJWTTokenGenerationInTestEnvironment
+  expiration: 86400000
+
+upload:
+  path: ./test-uploads
+  music-path: /music
+  image-path: /images
+  allowed-music-types: mp3,wav,flac,aac,ogg
+  allowed-image-types: jpg,jpeg,png,gif,webp
+
+logging:
+  level:
+    com.music: debug

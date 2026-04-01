@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: music-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-music_player}
+      MYSQL_USER: ${MYSQL_USER:-music}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-music123456}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - music-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: music-backend
+    restart: always
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-music_player}
+      DB_USERNAME: ${MYSQL_USER:-music}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-music123456}
+      JWT_SECRET: ${JWT_SECRET:-MusicPlayerSecretKey2024VeryLongSecretKeyForJWTTokenGeneration}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      UPLOAD_PATH: /app/uploads
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: Asia/Shanghai
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - music-network
+
+  frontend-user:
+    build:
+      context: ./frontend-user
+      dockerfile: Dockerfile
+    container_name: music-frontend-user
+    restart: always
+    ports:
+      - "${FRONTEND_USER_PORT:-8081}:80"
+    depends_on:
+      - backend
+    networks:
+      - music-network
+
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: music-frontend-admin
+    restart: always
+    ports:
+      - "${FRONTEND_ADMIN_PORT:-8082}:80"
+    depends_on:
+      - backend
+    networks:
+      - music-network
+
+volumes:
+  mysql_data:
+  uploads_data:
+
+networks:
+  music-network:
+    driver: bridge
